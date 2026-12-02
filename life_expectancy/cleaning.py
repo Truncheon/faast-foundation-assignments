@@ -2,10 +2,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from life_expectancy.region import Region
+
 DATA_FOLDER = Path(__file__).parent / "data"
 
 
-def load_data():
+def load_data(region: Region = Region.PT):
     df = pd.read_csv(DATA_FOLDER / "eu_life_expectancy_raw.tsv", sep="\t")
 
     BIG_COLUMN = "unit,sex,age,geo\\time"
@@ -14,7 +16,7 @@ def load_data():
     df[NEW_COLS] = pd.DataFrame(df[BIG_COLUMN].apply(lambda x: x.split(",")).tolist())
 
     df = (
-        df[df["region"] == "PT"]
+        df[df["region"] == region.value]
         .drop(columns=[BIG_COLUMN])
         .melt(id_vars=NEW_COLS, var_name="year", value_name="value")
     )
