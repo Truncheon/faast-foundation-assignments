@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from life_expectancy.cleaning import load_data
+from life_expectancy.cleaning import load_data, DATA_FOLDER
 
 from . import FIXTURES_DIR
 
@@ -17,3 +17,13 @@ def pt_life_expectancy_expected() -> pd.DataFrame:
 @pytest.fixture(scope="function")
 def raw_loaded_data():
     return load_data()
+
+
+@pytest.fixture(scope="function")
+def raw_loaded_data_json():
+    return load_data(DATA_FOLDER / "eurostat_life_expect.json")
+
+
+@pytest.fixture
+def raw_data(request: pytest.FixtureRequest):
+    return request.getfixturevalue(request.param)
