@@ -2,10 +2,11 @@
 
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from unittest.mock import patch
 
 import pandas as pd
 
-from life_expectancy.cleaning import clean_data, save_data
+from life_expectancy.cleaning import clean_data, load_data, save_data
 
 
 def test_clean_data(pt_life_expectancy_expected, raw_loaded_data):
@@ -19,3 +20,31 @@ def test_clean_data(pt_life_expectancy_expected, raw_loaded_data):
         pd.testing.assert_frame_equal(
             pt_life_expectancy_actual, pt_life_expectancy_expected
         )
+
+
+def test_load_data_loads():
+    df = load_data()
+    assert isinstance(df, pd.DataFrame)
+    assert len(df)
+    assert dict(df.dtypes) == {
+        "unit": "str",
+        "sex": "str",
+        "age": "str",
+        "region": "str",
+        "year": "int64",
+        "value": "str",
+    }
+
+
+def test_clean_data_cleans(raw_loaded_data):
+    df = clean_data(raw_loaded_data)
+    assert str(df["value"].dtype) == "Float64"
+
+
+def test_save_data_saves(raw_loaded_data):
+    p = Path(".")
+
+    with patch.object(pd.DataFrame, "to_csv", autospec=True) as mock_to_csv:
+        save_data(raw_loaded_data, path=p)
+
+    mock_to_csv.assert_called_once_with(raw_loaded_data, p, index=False)
