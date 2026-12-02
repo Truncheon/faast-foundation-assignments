@@ -7,8 +7,25 @@ from life_expectancy.region import Region
 DATA_FOLDER = Path(__file__).parent / "data"
 
 
-def load_data(region: Region = Region.PT):
-    df = pd.read_csv(DATA_FOLDER / "eu_life_expectancy_raw.tsv", sep="\t")
+def _raw_load_data_based_on_filetype(p: Path):
+    match p.suffix:
+        case ".csv":
+            return pd.read_csv(p)
+        case ".tsv":
+            return pd.read_csv(p, sep="\t")
+        case ".json":
+            return pd.read_json(p)
+
+    raise NotImplementedError
+
+
+def load_data(
+    path: Path = DATA_FOLDER / "eu_life_expectancy_raw.tsv",
+    region: Region = Region.PT,
+):
+
+    df = _raw_load_data_based_on_filetype(path)
+    print(df)
 
     BIG_COLUMN = "unit,sex,age,geo\\time"
     NEW_COLS = ["unit", "sex", "age", "region"]

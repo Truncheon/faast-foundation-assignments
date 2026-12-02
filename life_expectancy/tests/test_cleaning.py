@@ -1,5 +1,7 @@
 """Tests for the cleaning module"""
 
+import pytest
+
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from unittest.mock import patch
@@ -9,9 +11,12 @@ import pandas as pd
 from life_expectancy.cleaning import clean_data, load_data, save_data
 
 
-def test_clean_data(pt_life_expectancy_expected, raw_loaded_data):
+@pytest.mark.parametrize(
+    "raw_data", ["raw_loaded_data", "raw_loaded_data_json"], indirect=True
+)
+def test_clean_data(raw_data, pt_life_expectancy_expected):
     """Run the `clean_data` function and compare the output to the expected output"""
-    df = clean_data(raw_loaded_data)
+    df = clean_data(raw_data)
     with NamedTemporaryFile() as tmpf:
         p = Path(tmpf.name)
 
